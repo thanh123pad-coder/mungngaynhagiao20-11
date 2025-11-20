@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tri ân Thầy Cô 20/11</title>
+
+<!-- FONT CHUẨN TIẾNG VIỆT (KHÔNG LỖI KÝ TỰ) -->
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: "Be Vietnam Pro", sans-serif;
+    background: url("bg.png") no-repeat center center fixed;
+    background-size: cover;
+    overflow-x: hidden;
+    text-align: center;
+}
+
+/* Màn đầu */
+#startScreen { padding-top: 80px; }
+
+#bouquet {
+    width: 200px;
+    cursor: pointer;
+    transition: transform .8s ease;
+}
+
+#hint {
+    margin-top: 14px;
+    font-size: 18px;
+}
+
+/* Màn 2 */
+#messageScreen {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    margin-top: 20px;
+    padding: 20px;
+}
+
+.card {
+    width: 88%;
+    margin: auto;
+    background: white;
+    padding: 16px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.teacherImg {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 14px;
+    transition: opacity 0.5s ease;
+}
+
+#typeText {
+    margin: 14px 0;
+    min-height: 60px;
+    font-size: 17px;
+    white-space: pre-line;
+    font-weight: 500;
+}
+
+/* Hoa rơi */
+.petal {
+    position: fixed;
+    top: -20px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    opacity: 0.85;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    from { transform: translateY(-20px) rotate(0deg); }
+    to { transform: translateY(110vh) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- MÀN 1 -->
+<div id="startScreen">
+    <img id="bouquet" src="hoa.png">
+    <div id="hint">🌸 Chạm nhẹ vào bông hoa 🌸</div>
+</div>
+
+<!-- MÀN 2 -->
+<div id="messageScreen">
+    <h2>🌺 Chúc mừng Ngày Nhà giáo Việt Nam 20/11 🌺</h2>
+
+    <div class="card">
+        <img class="teacherImg" id="slideImg" src="1.png">
+        <div id="typeText"></div>
+    </div>
+</div>
+
+<!-- Nhạc nền -->
+<audio id="bgMusic" src="Bụi Phấn.mp3"></audio>
+
+<script>
+// =================== BIẾN =====================
+const startScreen = document.getElementById("startScreen");
+const messageScreen = document.getElementById("messageScreen");
+const bouquet = document.getElementById("bouquet");
+const typeBox = document.getElementById("typeText");
+const imgBox = document.getElementById("slideImg");
+
+const images = ["1.png","2.png","3.png","4.png","5.png"];
+let imgIndex = 0;
+
+// ======== VĂN BẢN CHUẨN TIẾNG VIỆT =========
+const message = 
+`Mỗi bài học, mỗi lời dạy của Thầy Cô là hành trang quý giá suốt đời 🌻
+Nhân ngày 20/11, chúng em xin gửi đến Thầy Cô những lời tri ân chân thành nhất.
+Cảm ơn Thầy Cô vì đã luôn tận tâm, kiên nhẫn và dành trọn yêu thương cho chúng em trong từng bài giảng.
+Kính chúc Thầy Cô luôn mạnh khỏe, hạnh phúc và thật nhiều niềm vui để tiếp tục nuôi dưỡng những ước mơ của bao thế hệ học trò.
+Chúng em mãi biết ơn và tự hào vì có Thầy Cô trong hành trình trưởng thành của mình 🌻💖`;
+
+let typingSpeed = 40;
+
+// ⭐ Đếm ký tự CHUẨN (fix lỗi emoji và lỗi Unicode)
+function getTextTime(text, speed) {
+    let count = [...text].length;
+    return count * speed;
+}
+
+let totalTypingTime = getTextTime(message, typingSpeed);
+
+// =============== CLICK BÔNG HOA ===============
+bouquet.onclick = () => {
+
+    document.getElementById("bgMusic").play();
+
+    bouquet.style.transform = "translateY(-180px) scale(0.7)";
+
+    setTimeout(() => {
+        startScreen.style.display = "none";
+        messageScreen.style.opacity = "1";
+        messageScreen.style.pointerEvents = "auto";
+
+        startFlowerRain();
+        startSlideShow();
+        typeWriterEffect(message, typingSpeed);
+
+        // ⭐ Khi gõ xong + chờ 15s → chuyển trang
+        setTimeout(() => {
+            window.location.href =
+            "https://panbap.github.io/Myheart/index.html";
+        }, totalTypingTime + 15000);
+
+    }, 700);
+};
+
+// =============== HIỆU ỨNG GÕ CHỮ ======================
+function typeWriterEffect(text, speed) {
+    let i = 0;
+    let chars = [...text]; // Emoji-friendly
+    function typing() {
+        if (i < chars.length) {
+            typeBox.innerHTML += chars[i];
+            i++;
+            setTimeout(typing, speed);
+        }
+    }
+    typing();
+}
+
+// =============== TRÌNH CHIẾU ẢNH ==================
+function startSlideShow() {
+    setInterval(() => {
+        imgIndex = (imgIndex + 1) % images.length;
+
+        imgBox.style.opacity = 0;
+        setTimeout(() => {
+            imgBox.src = images[imgIndex];
+            imgBox.style.opacity = 1;
+        }, 300);
+
+    }, 4000);
+}
+
+// =============== HOA RƠI ======================
+function startFlowerRain() {
+    setInterval(() => {
+        const petal = document.createElement("div");
+        petal.classList.add("petal");
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.background = ["#ff99c8","#ffc8dd","#ffb3c6"][Math.floor(Math.random()*3)];
+        petal.style.animationDuration = (3 + Math.random()*3) + "s";
+        document.body.appendChild(petal);
+
+        setTimeout(() => petal.remove(), 6000);
+    }, 180);
+}
+</script>
+
+</body>
+</html>
